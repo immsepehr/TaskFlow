@@ -1,27 +1,44 @@
 # TaskFlow
 
-TaskFlow is a Django-based project and task management application. It provides a personal workspace where authenticated users can organize projects and track tasks by status, priority, and due date.
+A Django-powered project and task management application. TaskFlow gives authenticated users a focused workspace to organize projects, manage tasks, and monitor progress.
+
+[![Python](https://img.shields.io/badge/Python-3.13-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![Django](https://img.shields.io/badge/Django-5.2-092E20?logo=django&logoColor=white)](https://www.djangoproject.com/)
+[![License](https://img.shields.io/badge/License-MIT-informational.svg)](LICENSE)
+
+## Overview
+
+TaskFlow is a learning and portfolio project built to practice Django fundamentals and ship a complete, maintainable web application. It includes authentication, user-scoped data access, CRUD workflows, filtering, pagination, dashboard summaries, and automated tests.
 
 ## Features
 
-- User registration, login, and logout
-- Create, view, update, and delete projects
-- Create, view, update, and delete tasks
-- Task status and priority tracking
-- Task search and status filtering
-- Paginated task list
-- Dashboard with project and task summaries
-- Per-user project and task access control
-- Automated Django tests
+- **Authentication:** user registration, login, and logout
+- **Project management:** create, view, update, and delete personal projects
+- **Task management:** full task lifecycle with status, priority, and due date
+- **Dashboard:** at-a-glance project and task statistics
+- **Search and filtering:** search tasks by title and filter by status
+- **Pagination:** paginated task list
+- **Access control:** users can only access projects and tasks in their own workspace
+- **Static assets:** production static-file serving with WhiteNoise and compressed, manifest-based storage
+- **Automated tests:** coverage for authentication, CRUD operations, filtering, pagination, and ownership boundaries
 
 ## Tech stack
 
-- Python 3.13
-- Django 5.2
-- SQLite for local development
-- HTML and CSS
+| Layer | Technology |
+| --- | --- |
+| Language | Python 3.13 |
+| Web framework | Django 5.2 |
+| Database | SQLite (development default) |
+| Front end | Django Templates, HTML, CSS |
+| Static files | WhiteNoise |
+| Testing | Django test framework |
 
-## Getting started
+## Quick start
+
+### Prerequisites
+
+- Python 3.13 (Python 3.12+ may also work)
+- Git
 
 ### 1. Clone the repository
 
@@ -32,14 +49,14 @@ cd TaskFlow
 
 ### 2. Create and activate a virtual environment
 
-Windows PowerShell:
+**Windows PowerShell**
 
 ```powershell
 py -m venv .venv
 .\.venv\Scripts\Activate.ps1
 ```
 
-macOS/Linux:
+**macOS / Linux**
 
 ```bash
 python3 -m venv .venv
@@ -49,70 +66,104 @@ source .venv/bin/activate
 ### 3. Install dependencies
 
 ```bash
-python -m pip install -r requirements.txt
+python -m pip install --upgrade pip
+pip install -r requirements.txt
 ```
 
 ### 4. Configure environment variables
 
-TaskFlow reads configuration from environment variables and does not automatically load a `.env` file. Set a unique local development secret before running Django.
+TaskFlow reads its configuration directly from environment variables. It does not load a `.env` file automatically.
 
-Windows PowerShell:
+**Windows PowerShell**
 
 ```powershell
-$env:DJANGO_SECRET_KEY = "replace-with-a-long-random-local-secret"
+$env:DJANGO_SECRET_KEY = "replace-with-a-long-random-secret"
 $env:DJANGO_DEBUG = "True"
 $env:DJANGO_ALLOWED_HOSTS = "localhost,127.0.0.1,[::1]"
 ```
 
-macOS/Linux:
+**macOS / Linux**
 
 ```bash
-export DJANGO_SECRET_KEY="replace-with-a-long-random-local-secret"
+export DJANGO_SECRET_KEY="replace-with-a-long-random-secret"
 export DJANGO_DEBUG="True"
 export DJANGO_ALLOWED_HOSTS="localhost,127.0.0.1,[::1]"
 ```
 
-For production, set a strong, unique `DJANGO_SECRET_KEY`, set `DJANGO_DEBUG=False`, and configure `DJANGO_ALLOWED_HOSTS` and `DJANGO_CSRF_TRUSTED_ORIGINS` through your hosting platform. Never commit real secrets to the repository.
+Generate a secure secret for production and store it in your hosting provider's secret/environment-variable manager. Never commit real secrets.
 
-### 5. Apply migrations and run the development server
+### 5. Run database migrations
 
 ```bash
 python manage.py migrate
+```
+
+### 6. Start the development server
+
+```bash
 python manage.py runserver
 ```
 
-Open http://127.0.0.1:8000/ in your browser.
+Visit [http://127.0.0.1:8000/](http://127.0.0.1:8000/).
 
-## Running tests
+## Tests
+
+Run the automated test suite:
 
 ```bash
 python manage.py test accounts tasks -v 2
 ```
 
-## Production checklist
+## Production deployment
 
-Before deployment:
+WhiteNoise is configured to serve Django's collected static assets. Before deploying:
 
-1. Set a strong, unique `DJANGO_SECRET_KEY`.
+1. Set `DJANGO_SECRET_KEY` to a unique, high-entropy secret.
 2. Set `DJANGO_DEBUG=False`.
-3. Set `DJANGO_ALLOWED_HOSTS` to the deployed hostname(s), comma-separated.
-4. Set `DJANGO_CSRF_TRUSTED_ORIGINS` to the full HTTPS origin(s), comma-separated (for example, `https://example.com`).
-5. Configure a persistent production database. SQLite is intended for local development in this project.
-6. Run `python manage.py check --deploy` and resolve all deployment warnings.
-7. Run `python manage.py collectstatic --noinput` and configure the hosting platform to serve `staticfiles/`.
+3. Set `DJANGO_ALLOWED_HOSTS` to your production hostname(s), separated by commas.
+4. Set `DJANGO_CSRF_TRUSTED_ORIGINS` to the full HTTPS origin(s), e.g. `https://your-domain.example`.
+5. Configure a persistent production database. **SQLite is currently the development default; use a managed PostgreSQL database for a typical production deployment.**
+6. Install dependencies with `pip install -r requirements.txt`.
+7. Run migrations: `python manage.py migrate`.
+8. Collect static files: `python manage.py collectstatic --noinput`.
+9. Run Django's deployment checks: `python manage.py check --deploy`.
+10. Configure your hosting platform's production application server and start command. Do not use Django's `runserver` in production.
+
+The static files are collected into `staticfiles/` and served by WhiteNoise using compressed, manifest-based storage. Ensure the deployment build runs `collectstatic` and that the generated static directory is retained in the deployed release.
+
+### Current deployment scope
+
+The repository is prepared for static-file handling and environment-based configuration, but it is **not yet tied to a specific hosting provider or production database**. A production launch still requires choosing those services and configuring the platform's process/start command.
 
 ## Project structure
 
 ```text
 TaskFlow/
-|-- accounts/       # Registration and authentication
-|-- config/         # Django project settings and URL configuration
-|-- tasks/          # Projects, tasks, views, templates, and static assets
-|-- manage.py
-|-- requirements.txt
-`-- README.md
+├── accounts/       # Registration and authentication
+├── config/         # Django settings, URLs, WSGI and ASGI
+├── tasks/          # Project/task models, forms, views, templates and static assets
+├── manage.py
+├── requirements.txt
+└── README.md
 ```
 
-## Project status
+## Roadmap
 
-TaskFlow is an educational portfolio project. Core project and task management workflows, authentication, user-level data access restrictions, and automated tests are implemented. Production deployment and additional features are ongoing.
+- [x] Authentication and user-scoped workspaces
+- [x] Project and task CRUD
+- [x] Dashboard, search, filters, and pagination
+- [x] Automated tests
+- [x] WhiteNoise static-file configuration
+- [ ] Production database configuration
+- [ ] Deployment to a selected hosting provider
+- [ ] CI workflow and deployment smoke tests
+
+## Deutsch — Kurzbeschreibung
+
+**TaskFlow** ist eine Webanwendung zur Verwaltung von Projekten und Aufgaben, entwickelt mit **Python und Django**. Die Anwendung bietet Registrierung und Anmeldung, projekt- und aufgabenbezogene CRUD-Funktionen, Status- und Prioritätsverwaltung, Suche, Filter, Paginierung sowie ein Dashboard mit Fortschrittsübersicht. Der Zugriff auf Projektdaten ist benutzerbezogen geschützt. Statische Dateien werden für die Bereitstellung mit **WhiteNoise** ausgeliefert.
+
+Das Projekt dient als Lern- und Portfolioarbeit mit Schwerpunkt auf Python, Django, Webentwicklung und sauberer Projektstruktur. Die lokale Entwicklungsumgebung verwendet standardmäßig SQLite; die Konfiguration einer Produktionsdatenbank und das Deployment auf einer Hosting-Plattform sind noch geplant.
+
+---
+
+Built by [Sepehr Goharinia](https://github.com/immsepehr).
