@@ -4,7 +4,6 @@ A Django-powered project and task management application. TaskFlow gives authent
 
 [![Python](https://img.shields.io/badge/Python-3.13-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![Django](https://img.shields.io/badge/Django-5.2-092E20?logo=django&logoColor=white)](https://www.djangoproject.com/)
-[![License](https://img.shields.io/badge/License-MIT-informational.svg)](LICENSE)
 
 ## Overview
 
